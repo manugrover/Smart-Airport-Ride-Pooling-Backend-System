@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String        @id @default(uuid())
+  name          String
+  email         String        @unique
+  phone         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  rideRequests  RideRequest[]
+  rideStops     RideStop[]
+}
+
+model Cab {
+  id              String   @id @default(uuid())
+  licensePlate    String   @unique
+  capacitySeats   Int      @default(4)
+  capacityLuggage Int      @default(2)
+  status          CabStatus @default(AVAILABLE)
+  version         Int      @default(0)
+  rides           Ride[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model RideRequest {
+  id              String       @id @default(uuid())
+  userId          String
+  user            User         @relation(fields: [userId], references: [id])
+  passengers      Int
+  luggage         Int
+  dropoffLat      Float
+  dropoffLng      Float
+  detourTolerance Float        @default(1.5)
+  status          RequestStatus @default(PENDING)
+  matchedRideId   String?
+  matchedRide     Ride?         @relation(fields: [matchedRideId], references: [id])
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Ride {
+  id              String      @id @default(uuid())
+  cabId           String
+  cab             Cab         @relation(fields: [cabId], references: [id])
+  status          RideStatus  @default(WAITING)
+  totalPassengers Int         @default(0)
+  totalLuggage    Int         @default(0)
+  version         Int         @default(0)
+  stops           RideStop[]
+  requests        RideRequest[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([cabId])
+  @@index([status])
+}
+
+model RideStop {
+  id               String   @id @default(uuid())
+  rideId           String
+  ride             Ride     @relation(fields: [rideId], references: [id])
+  userId           String
+  user             User     @relation(fields: [userId], references: [id])
+  destinationLat   Float
+  destinationLng   Float
+  stopSequence     Int
+  detourTolerance  Float
+  directTravelTime Float?
+  createdAt        DateTime @default(now())
+
+  @@unique([rideId, stopSequence])
+  @@index([rideId])
+  @@index([userId])
+}
+
+enum CabStatus {
+  AVAILABLE
+  ON_TRIP
+  OUT_OF_SERVICE
+}
+
+enum RequestStatus {
+  PENDING
+  MATCHED
+  CANCELLED
+  COMPLETED
+}
+
+enum RideStatus {
+  WAITING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
