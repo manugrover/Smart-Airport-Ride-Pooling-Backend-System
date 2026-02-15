@@ -40,7 +40,6 @@ export class MatchingService {
   }
 
   _evaluateCab(cab, ride, currentRoute, request) {
-    // Capacity check
     if (ride.totalPassengers + request.passengers > cab.capacitySeats) return null;
     if (ride.totalLuggage + request.luggage > cab.capacityLuggage) return null;
 
