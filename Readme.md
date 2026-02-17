@@ -21,6 +21,7 @@
 - Detour tolerance is a multiplicative factor (default `1.5`).
 - Travel time estimated via Haversine distance + constant speed (40 km/h).
 - Cancellation allowed only while ride is `WAITING`.
+- If no cab is available, the request fails immediately.
 
 ## Setup Instructions
 
